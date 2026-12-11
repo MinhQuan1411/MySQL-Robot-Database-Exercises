@@ -1,0 +1,14 @@
+CREATE DATABASE TruongHoc;
+USE TruongHoc;
+
+CREATE TABLE SinhVien (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    Ten VARCHAR(50),
+    Tuoi INT,
+    Lop VARCHAR(20)
+);
+CREATE TABLE MonHoc (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    TenMon VARCHAR(50),
+    SoTinChi INT
+);

@@ -1,0 +1,64 @@
+-- 1. Database
+CREATE DATABASE IF NOT EXISTS ROBOT_TABLE;
+USE ROBOT_TABLE;
+
+-- 1. Robots
+DROP TABLE IF EXISTS Robots;
+CREATE TABLE Robots (
+    RobotID INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Type VARCHAR(50),
+    BatteryLevel INT CHECK (BatteryLevel BETWEEN 0 AND 100),
+    Status VARCHAR(20)
+);
+
+-- 2. Tasks
+DROP TABLE IF EXISTS Tasks;
+CREATE TABLE Tasks (
+    TaskID INT AUTO_INCREMENT PRIMARY KEY,
+    TaskName VARCHAR(100) NOT NULL,
+    Priority VARCHAR(20),
+    Duration INT, -- tính bằng phút hoặc giây
+    RobotID INT,
+    FOREIGN KEY (RobotID) REFERENCES Robots(RobotID)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+);
+
+-- 3. Sensors
+DROP TABLE IF EXISTS Sensors;
+CREATE TABLE Sensors (
+    SensorID INT AUTO_INCREMENT PRIMARY KEY,
+    RobotID INT,
+    SensorType VARCHAR(50),
+    SensorValue FLOAT,
+    Timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (RobotID) REFERENCES Robots(RobotID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- 4. Algorithms
+DROP TABLE IF EXISTS Algorithms;
+CREATE TABLE Algorithms (
+    AlgorithmID INT AUTO_INCREMENT PRIMARY KEY,
+    Name VARCHAR(100) NOT NULL,
+    Accuracy DECIMAL(5,2) CHECK (Accuracy BETWEEN 0 AND 100),
+    TaskID INT,
+    FOREIGN KEY (TaskID) REFERENCES Tasks(TaskID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- 5. RobotLogs
+DROP TABLE IF EXISTS RobotLogs;
+CREATE TABLE RobotLogs (
+    LogID INT AUTO_INCREMENT PRIMARY KEY,
+    RobotID INT,
+    Timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Event VARCHAR(255),
+    LogStatus VARCHAR(50),
+    FOREIGN KEY (RobotID) REFERENCES Robots(RobotID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);

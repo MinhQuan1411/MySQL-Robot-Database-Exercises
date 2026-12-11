@@ -1,0 +1,11 @@
+USE ROBOT_SYSTEM;
+
+DROP TABLE IF EXISTS ImageData;
+CREATE TABLE ImageData (
+  img_id     INT PRIMARY KEY,
+  robot_id   VARCHAR(10) NOT NULL,
+  img_path   VARCHAR(512) NOT NULL,
+  timestamp  DATETIME     NOT NULL,
+  FOREIGN KEY (robot_id) REFERENCES Robot(robot_id)
+    ON UPDATE CASCADE ON DELETE CASCADE
+);
