@@ -6,12 +6,52 @@ Tổng hợp bài thực hành, bài kiểm tra và đề thi môn **Cơ sở d�
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
+
+## 🧩 Sơ đồ khối hệ thống
+
+```mermaid
+flowchart LR
+    subgraph SRC["📜 Script SQL"]
+        S1["sql/*.sql<br/>DDL · DML · CHECK · ENUM · INDEX<br/>JOIN · VIEW · PROCEDURE"]
+        S2["KTSQL/Bai1 – Bai7<br/>hệ thống giám sát robot · 3NF"]
+    end
+    subgraph GEN["🐍 Python sinh / nạp dữ liệu"]
+        G1["csvGEN.py<br/>1 000 dòng RobotRoute"]
+        G2["imageDOWN.py · genCSV.py<br/>200 ảnh robot"]
+        G3["importIMGtoTABLE.py<br/>LONGBLOB + mime_type"]
+    end
+    DB[("🗄️ MySQL 8<br/>ROBOT_SYSTEM · ROBOT_ROUTE_DB<br/>hospital_robot_system · …")]
+    subgraph APP["🖥️ Ứng dụng Streamlit"]
+        A1["apps/*.py<br/>robot y tế · hoa lan · truy vấn"]
+        A2["KTSQL/Bai7/WebUInhom7DB.py<br/>SQLAlchemy · Altair · ảnh BLOB"]
+    end
+    S1 & S2 -->|"Workbench / CLI"| DB
+    G1 -->|"Import CSV · LOAD DATA INFILE"| DB
+    G2 --> G3 -->|"INSERT BLOB"| DB
+    DB -->|"mysql-connector / SQLAlchemy"| A1 & A2
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class S1,S2 input
+    class G1,G2,G3 proc
+    class DB store
+    class A1,A2 out
+    style SRC fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style GEN fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style APP fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
 ## 1. Cấu trúc
 
