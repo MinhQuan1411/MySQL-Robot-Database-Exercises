@@ -4,6 +4,15 @@ Tổng hợp bài thực hành, bài kiểm tra và đề thi môn **Cơ sở d�
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Cấu trúc
 
 ```
@@ -96,6 +105,25 @@ python KTSQL/Bai4/imageDOWN/imageDOWN.py && python KTSQL/Bai4/imageDOWN/importIM
 - Mỗi bài dùng **tên CSDL riêng**, thêm `README`/`run_all.sql` theo thứ tự. Dùng migration (Flyway, Alembic) thay cho `DROP DATABASE`.
 - Lưu ảnh theo **đường dẫn tương đối + checksum** (theo chính kết luận của Bai4), chỉ lưu BLOB cho thumbnail. Lưu face encoding dạng `BLOB`/`JSON`, hoặc dùng vector DB.
 - App: dùng `@st.cache_resource` cho kết nối, connection pool, xử lý lỗi thân thiện. Thêm đăng nhập và phân quyền (bác sĩ / điều phối / admin). Tách tầng truy cập dữ liệu (repository) khỏi giao diện.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Nhiều script `DROP DATABASE IF EXISTS …` | `sql/*.sql`, `KTSQL/Bai1/BAI1.sql`, `KTSQL/Bai6/…` | 🔴 Cao | Chạy nhầm trên máy đã có CSDL trùng tên (`ROBOT_SYSTEM`, `FRUIT`, `face_ai_system`…) sẽ mất dữ liệu | Sao lưu bằng `mysqldump` trước khi chạy; đổi tên CSDL nếu trùng |
+| 2 | Kết nối MySQL bằng `root`, có file để mật khẩu rỗng | `apps/hoa_lan_app.py`, `apps/*.py` (`YOUR_MYSQL_PASSWORD`) | 🔴 Cao | `root` có toàn quyền; điền mật khẩu thật vào code rồi commit sẽ lộ mật khẩu | Dùng `st.secrets`/biến môi trường như `apps/TruyVanDuLieu.py` và `KTSQL/Bai7/secrets.toml.example`; tạo user riêng quyền hạn chế |
+| 3 | Streamlit lắng nghe trên mọi địa chỉ mạng | `streamlit run …` (mặc định) | 🟠 Trung bình | Ai cùng mạng LAN mở được địa chỉ *Network URL* là dùng được giao diện, không cần đăng nhập | Chạy `streamlit run app.py --server.address 127.0.0.1`; nếu cần chia sẻ, đặt sau reverse proxy có đăng nhập |
+| 4 | Ghép tên bảng/cột vào câu SQL | `KTSQL/Bai7/WebUInhom7DB.py` (`get_distinct`, câu `SELECT` động) | 🟡 Thấp | Hiện tên bảng/cột lấy từ `INFORMATION_SCHEMA` nên an toàn; nếu đổi sang nhận từ người dùng sẽ thành SQL injection | Giữ whitelist từ schema, escape dấu `` ` ``; giá trị luôn dùng tham số `%s` (code đã làm đúng) |
+| 5 | Tìm kiếm dùng biểu thức chính quy | `apps/hoa_lan_app.py` (`str.contains(search_name)`) | 🟡 Thấp | Nhập ký tự đặc biệt như `(` làm ứng dụng báo lỗi | Dùng `str.contains(search_name, regex=False)` |
+| 6 | Script tải ảnh từ Internet | `KTSQL/Bai4/imageDOWN/imageDOWN.py` | 🟡 Thấp | URL trong CSV trỏ sai/giả có thể tải file không phải ảnh vào BLOB | Kiểm tra `Content-Type` và kích thước trước khi lưu; chỉ tải từ domain tin cậy |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Sao lưu CSDL trước khi chạy file `.sql`.
+- [ ] Copy `secrets.toml.example` → `secrets.toml` và **không commit** file này.
+- [ ] Dùng user MySQL riêng thay vì `root`.
 
 ---
 *Bài thực hành và kiểm tra môn Cơ sở dữ liệu · MySQL 8, MySQL Workbench, Python (mysql-connector, SQLAlchemy), Streamlit, Altair, Matplotlib.*
